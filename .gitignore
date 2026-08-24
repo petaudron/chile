@@ -1,0 +1,12 @@
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Entorno — este paquete no usa ninguna variable, pero la regla se respeta igual.
+.env
+.env.local
+.env.*.local
+!.env.example
+
+.DS_Store
