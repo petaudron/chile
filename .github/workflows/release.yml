@@ -14,9 +14,9 @@ jobs:
       id-token: write # procedencia en npm: prueba que el paquete salió de este repo
     steps:
       - uses: actions/checkout@v4
+      # Sin «version»: la toma de packageManager en package.json, que es la fuente
+      # de verdad. Declararla en los dos lados hace fallar la action.
       - uses: pnpm/action-setup@v4
-        with:
-          version: 10
       - uses: actions/setup-node@v4
         with:
           node-version: 22
