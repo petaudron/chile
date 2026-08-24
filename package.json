@@ -2,8 +2,27 @@
   "name": "@petaudron/chile",
   "version": "0.1.0",
   "description": "Utilidades chilenas: CLP, IVA, RUT, comunas y fechas en America/Santiago. Cero dependencias.",
+  "license": "MIT",
+  "author": "Daniel Saavedra",
+  "homepage": "https://github.com/petaudron/chile#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/petaudron/chile.git"
+  },
+  "bugs": {
+    "url": "https://github.com/petaudron/chile/issues"
+  },
+  "keywords": [
+    "chile",
+    "rut",
+    "clp",
+    "iva",
+    "comunas",
+    "regiones",
+    "america-santiago",
+    "chileno"
+  ],
   "type": "module",
-  "private": true,
   "packageManager": "pnpm@10.33.0",
   "engines": {
     "node": ">=20"
@@ -20,6 +39,9 @@
     "dist"
   ],
   "sideEffects": false,
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "dev": "tsc -p tsconfig.build.json --watch",
@@ -29,7 +51,8 @@
     "lint": "eslint src",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "prepare": "husky"
+    "prepare": "husky",
+    "prepublishOnly": "pnpm lint && pnpm typecheck && pnpm test && pnpm build"
   },
   "lint-staged": {
     "*.{ts,tsx}": [

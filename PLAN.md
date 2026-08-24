@@ -98,7 +98,7 @@ cambios de horario, y la cuenta oficial de comunas por región.
 ### Fase 2 — Publicar y consumir
 
 **Objetivo:** que al menos un repo lo use de verdad. Hasta que eso pase, esto es teoría.
-**Entregables:** publicar en el registry privado de GitHub Packages; reemplazar en
+**Entregables:** publicar en npm como paquete **público**; reemplazar en
 `farmbase` sus reimplementaciones de `formatearCLP`, `formatearRut` y `calcularIva` por
 importaciones de este paquete; verificar que los tests de `farmbase` siguen verdes.
 **Done:** `farmbase` no tiene código chileno propio y su suite pasa.
@@ -118,7 +118,7 @@ borrarlo.
 | Hito | Versión  | Contenido                                 | Señal de término                                        | Estado |
 | ---- | -------- | ----------------------------------------- | ------------------------------------------------------- | ------ |
 | H1   | `v0.1.0` | Los cuatro módulos con tests, CI en verde | 78 tests pasando                                        | ✅     |
-| H2   | `v0.2.0` | Publicado en el registry privado          | `pnpm add @petaudron/chile` funciona desde otro repo    | ⬜     |
+| H2   | `v0.2.0` | Publicado en npm, público                 | `pnpm add @petaudron/chile` funciona desde otro repo    | ⬜     |
 | H3   | `v0.3.0` | `farmbase` consumiéndolo                  | farmbase sin código chileno propio y con su suite verde | ⬜     |
 | H4   | `v0.4.0` | `medicolofy` y `preuntados` migrados      | los dos sin código chileno propio                       | ⬜     |
 | H5   | `v1.0.0` | `terrax` migrado                          | `terrax/packages/chile` borrado; la API quedó estable   | ⬜     |
@@ -133,7 +133,7 @@ de una sola.
 
 | #   | Dato                                                                                                                  | Bloquea |
 | --- | --------------------------------------------------------------------------------------------------------------------- | ------- |
-| 1   | ¿Registry privado en GitHub Packages o en npm con scope privado?                                                      | H2      |
+| 1   | ~~¿Registry privado o público?~~ **Resuelto el 23 ago 2026: público en npm.** Ver §11.                                | —       |
 | 2   | ¿La API de `terrax/packages/chile` tiene algo que este paquete todavía no cubre? Hay que leerla completa antes de H5. | H5      |
 | 3   | ¿Algún proyecto necesita los códigos de comuna del INE o del SII? Si sí, hay que traerlos de la fuente oficial.       | —       |
 
@@ -157,7 +157,30 @@ equivalencia con las funciones viejas de cada repo, para que la migración sea m
 
 ---
 
-## 10. Barra de calidad
+## 10. Por qué el paquete es público
+
+Adentro no hay nada secreto: el algoritmo del RUT es módulo 11, la lista de comunas es dato
+público de SUBDERE, y el IVA está en la ley. No hay lógica de negocio, ni precios, ni reglas
+de ningún cliente.
+
+Privado costaba caro y no en plata: obligaba a poner un token en **trece lugares** —el
+`.npmrc` de los cuatro consumidores, el secret de sus CI, y las variables de Vercel y de
+EAS— y a rotarlos todos cuando el PAT expirara, con builds cayéndose en producción hasta
+acordarse por qué. Público es `pnpm add` y listo, en todas partes.
+
+**La regla que sostiene esta decisión:** este paquete se queda con datos y algoritmos
+genéricos de Chile. Una tarifa, una regla de un cliente o cualquier cosa del negocio **no
+entra acá** — va en el proyecto que la necesita. Está en el alcance del `CLAUDE.md` y ahora
+tiene una segunda razón para cumplirse.
+
+Se descartó la dependencia de git (`github:petaudron/chile#v0.1.0`): parece evitar el
+registry pero no lo hace. Vercel clona con un token que solo alcanza al repo que despliega,
+así que igual hay que darle credenciales, y encima se pierden los rangos semver y la
+deduplicación.
+
+---
+
+## 11. Barra de calidad
 
 Lo general está en `~/dev-standards/standards/`. Lo propio de este paquete:
 
